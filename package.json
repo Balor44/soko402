@@ -1,0 +1,1 @@
+{"description":"Soko402 pay-per-API marketplace for AI agents on Hedera testnet (demo)","engines":{"node":">=18"},"name":"soko402-demo","private":true,"scripts":{"demo":"node agent-demo.mjs","mcp":"node mcp-server.mjs","start":"node server.mjs","test":"node test.mjs"},"type":"module","version":"0.1.0","dependencies":{"@hashgraph/sdk":"^2.81.0"}}

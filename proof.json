@@ -1,0 +1,14 @@
+{
+  "payerId": "0.0.12046554",
+  "payerEvm": "0x4fe51119d45e615d03cd4cd4fc54489613a11175",
+  "sellerId": "0.0.11991862",
+  "paymentTx": "0.0.12046554@1798320052.497191861",
+  "paymentHashscan": "https://hashscan.io/testnet/transaction/0.0.12046554@1798320052.497191861",
+  "topicId": "0.0.12046693",
+  "topicHashscan": "https://hashscan.io/testnet/topic/0.0.12046693",
+  "receiptTx": "0.0.12046554@1798320828.916230312",
+  "receiptHashscan": "https://hashscan.io/testnet/transaction/0.0.12046554@1798320828.916230312",
+  "amount": "0.5 HBAR",
+  "service": "airtime-data-pricing",
+  "ts": "2026-12-26T21:34:02.314Z"
+}

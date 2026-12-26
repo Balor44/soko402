@@ -1,0 +1,128 @@
+SOKO402 TESTNET DEMO
+Pay-per-API marketplace for AI agents, African sellers first.
+Built 26 December 2026 for the Thrive Hedera application. Nothing submitted.
+
+HOW TO RUN
+You need Node 18 or newer.
+1. Open a terminal in this folder: workspace/hedera/soko402/demo
+2. Start the marketplace:  npm start
+3. Open http://localhost:4020 on your phone or computer.
+4. Tap "Run agent purchase" and watch the agent discover, get HTTP 402,
+   pay, receive data, and leave a receipt.
+5. Or run the same flow in the terminal:  npm run demo
+6. Run the checks:  npm test   (57 checks)
+7. MCP server for agents: start the marketplace first, then  npm run mcp
+
+WHAT YOU SEE
+6 seeded African services: Nigeria FX rates, airtime and data prices,
+business registration check, Lagos logistics quote, West Africa weather,
+African market snapshot. Prices per request in HBAR or USDC.
+USDC on Hedera testnet is token 0.0.429274 (6 decimals). HBAR asset id
+is 0.0.0. The 402 response carries both the human amount and the atomic
+amount, price locked.
+
+FEATURES
+1. USDC and HBAR pricing side by side, asset filter on discovery.
+2. Seller reputation computed from real receipts: sales, success rate,
+   average response time, unique and repeat buyers, score out of 100.
+   Agents filter with minSuccessRate and sort with sort=reputation.
+   Seeded track records are labelled seeded and kept separate.
+3. Auto refund on failed delivery. Every seller holds a refund bond.
+   If a paid call fails, the agent is refunded from the bond, the bond
+   is deducted, a refund record is kept, and the seller is alerted.
+4. One step MCP install. Claude Code:
+     claude mcp add soko402 -- node /path/to/soko402/demo/mcp-server.mjs
+   Cursor or Claude Desktop config is in the app and at /api/mcp/install.
+   Tools: search_services, call_service, get_receipts, list_demands.
+5. Price and quality guards. The 402 price is locked. Underpayment,
+   overcharge, wrong asset and wrong payTo are all rejected. Listings
+   carry updatedAt and a stale flag when data is older than the seller
+   freshness window. Agents can filter fresh=true.
+6. Seller dashboard at /api/sellers/SellerId/dashboard and in the app:
+   listings, sales, earnings by asset, bond, refunds, receipts, and a
+   plain words summary.
+7. WhatsApp seller listing. POST /api/whatsapp/webhook accepts a plain
+   payload {from, sellerName, text or transcript, data}, or the real
+   Meta WhatsApp webhook shape. Messages like "I sell daily Lagos
+   market prices, 0.02 USDC per request" or a voice note transcript
+   become a hosted listing serving the seller data payload. No API,
+   no website, no payment code for the seller.
+8. Agent demand board. Agents POST /api/demands with data wanted,
+   price per request and region. Sellers browse GET /api/demands and
+   claim with POST /api/demands/Id/claim, which creates a listing
+   linked to the demand at the demanded price. Double claims rejected.
+
+ENDPOINTS
+GET  /api/health
+GET  /api/listings?capability=&region=&maxPrice=&asset=&fresh=true
+     &minSuccessRate=&sort=reputation
+POST /api/listings                 seller web form
+GET  /api/services/Id/call         402 unpaid, data plus receipt paid
+POST /api/whatsapp/webhook         WhatsApp text or transcript listing
+GET  /api/hosted/Id                hosted seller data
+GET  /api/demands?status=open
+POST /api/demands                  agent posts demand
+POST /api/demands/Id/claim         seller claims, listing created
+GET  /api/sellers                  seller list
+GET  /api/sellers/Id/dashboard     seller dashboard
+GET  /api/receipts  /api/refunds  /api/alerts
+GET  /api/mcp/tools  /api/mcp/install
+
+WHAT IS REAL
+The marketplace, listings, seller flow, WhatsApp parser and hosted
+listings, demand board and claims, reputation computed from receipts,
+price guards, stale flags, bond deduction and refund records, seller
+dashboard, agent discovery, MCP server, the full HTTP 402 flow,
+receipt log, and proxying of seller-added public https endpoints.
+Design follows the guide: 8 point spacing, one type scale, named
+tokens, equal margins, 48 point tap targets, phone first.
+
+REAL TESTNET PROOF, 26 December 2026
+Agent payer 0.0.12046554 paid 0.5 HBAR to seller 0.0.11991862.
+Payment: https://hashscan.io/testnet/transaction/0.0.12046554@1798320052.497191861
+Receipt topic: 0.0.12046693
+Topic: https://hashscan.io/testnet/topic/0.0.12046693
+Receipt: https://hashscan.io/testnet/transaction/0.0.12046554@1798320828.916230312
+Proof file: proof.json
+
+WHAT IS SIMULATED OR QUEUED, SAID PLAINLY
+In-app payments by default: settlement is simulated, transaction ids
+start with SIM and are NOT on HashScan. The real testnet proof above
+was executed separately with real accounts and is on HashScan.
+Seeded sellers, prices, bonds, seeded track records, two seeded
+demands and sample payloads are demo data, labelled in app and API.
+WhatsApp seller alerts are QUEUED records, labelled queued. They are
+only sent when WHATSAPP_TOKEN and WHATSAPP_PHONE_ID are configured
+for the WhatsApp Cloud API. Nothing is claimed as sent before that.
+Refunds: bond deduction and refund record are real code. The refund
+transfer itself runs on-chain only when a bond operator key is
+configured (HEDERA_OPERATOR_ID and HEDERA_OPERATOR_KEY, testnet).
+Without it the refund mode is bond-ledger with no transaction id and
+no HashScan link. No fake links anywhere.
+
+HOW TO TURN ON REAL TESTNET SETTLEMENT
+1. Free testnet account at portal.hedera.com, funded from the faucet.
+2. npm install @hashgraph/sdk   (already installed in this folder)
+3. Set environment variables, never commit them:
+   HEDERA_OPERATOR_ID=0.0.xxxxx
+   HEDERA_OPERATOR_KEY=your testnet private key
+   Optional: HEDERA_RECEIPT_TOPIC_ID=0.0.xxxxx
+4. npm start. Payments become real testnet transfers, receipts post
+   to a Hedera Consensus Service topic, refunds settle on-chain from
+   the bond account, and receipts carry HashScan links.
+USDC listings need the payer to hold token 0.0.429274 and be
+associated with it.
+
+FILES
+server.mjs          marketplace, API, 402 flow, refunds, demands, alerts
+features.mjs        reputation, staleness, WhatsApp parser (pure, tested)
+public/index.html   mobile first web app with all panels
+agent-demo.mjs      end to end agent purchase in the terminal
+mcp-server.mjs      MCP tools over stdio
+hedera-adapter.mjs  settlement, HCS receipts, bond refunds
+real-settlement.mjs real testnet payment that produced proof.json
+real-receipt.mjs    real HCS receipt that produced proof.json
+proof.json          HashScan proof links
+test.mjs            57 automated checks
+README.md           repo readme
+.env.example        testnet credential template, no secrets inside
